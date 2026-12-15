@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-completer
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.appcompleter.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-completer")
+  (:iri-base "https://itonami.cloud/ns/app-completer#")
+
+  (class :app-completer/CompleterArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:app-completer/DomainGovernedArtifact])
+    (:primary-key :app-completer/entityId)
+    (:required [:app-completer/entityId :app-completer/artifactUri :app-completer/contentHash :app-completer/generationTimestamp :app-completer/publicationTimestamp :app-completer/isPublished])
+    (:invariant "Every CompleterArtifact must carry a valid contentHash and a generationTimestamp prior to any compliance assessment.")
+    (:meaning "governed-entity"))
+
+  (class :app-completer/ResolvePipeline
+    (:extends [:kotoba/Resource])
+    (:implements [:app-completer/DomainGovernedArtifact])
+    (:primary-key :app-completer/entityId)
+    (:required [:app-completer/entityId :app-completer/pipelineName :app-completer/wasmBinaryPath :app-completer/sourceClojurePath :app-completer/buildTimestamp :app-completer/isOperational])
+    (:invariant "A ResolvePipeline or ScorePipeline must have a non-null wasmBinaryPath and a buildTimestamp within the last 90 days to remain operational.")
+    (:meaning "processing-unit"))
+
+  (class :app-completer/ScorePipeline
+    (:extends [:kotoba/Resource])
+    (:implements [:app-completer/DomainGovernedArtifact])
+    (:primary-key :app-completer/entityId)
+    (:required [:app-completer/entityId :app-completer/pipelineName :app-completer/wasmBinaryPath :app-completer/sourceClojurePath :app-completer/buildTimestamp :app-completer/isOperational])
+    (:invariant "A KotobaRegistry with isActive=false must not be referenced by any ComplianceAssessment created after its deactivation timestamp.")
+    (:meaning "rule-authority"))
+
+  (class :app-completer/KotobaRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:app-completer/DomainGovernedArtifact])
+    (:primary-key :app-completer/entityId)
+    (:required [:app-completer/entityId :app-completer/registryVersion :app-completer/ruleCount :app-completer/lastUpdated :app-completer/isActive])
+    (:invariant "A ComplianceAssessment must have a complianceScore in the range [0.0, 1.0] and a non-negative violationCount.")
+    (:meaning "evaluation-record"))
+
+  (class :app-completer/ComplianceAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:app-completer/DomainGovernedArtifact])
+    (:primary-key :app-completer/entityId)
+    (:required [:app-completer/entityId :app-completer/complianceScore :app-completer/violationCount :app-completer/assessmentTimestamp :app-completer/isCompliant])
+    (:invariant "An McpComponent with isDeployed=true must have a valid endpointUrl and a deploymentTimestamp no older than 30 days.")
+    (:meaning "exposed-service"))
+
+  (class :app-completer/McpComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:app-completer/DomainGovernedArtifact])
+    (:primary-key :app-completer/entityId)
+    (:required [:app-completer/entityId :app-completer/componentName :app-completer/endpointUrl :app-completer/deploymentTimestamp :app-completer/isDeployed])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A Model Context Protocol component that exposes the completer pipeline as an MCP tool for AI agent integration."))
+
+  (relation :app-completer/artifactResolvedBy
+    (:from :app-completer/CompleterArtifact)
+    (:to :app-completer/ResolvePipeline)
+    (:foreign-key :app-completer/entityId))
+
+  (relation :app-completer/artifactScoredBy
+    (:from :app-completer/CompleterArtifact)
+    (:to :app-completer/ScorePipeline)
+    (:foreign-key :app-completer/entityId))
+
+  (relation :app-completer/artifactAssessedAgainst
+    (:from :app-completer/CompleterArtifact)
+    (:to :app-completer/ComplianceAssessment)
+    (:foreign-key :app-completer/entityId))
+
+  (relation :app-completer/assessmentValidatedBy
+    (:from :app-completer/ComplianceAssessment)
+    (:to :app-completer/KotobaRegistry)
+    (:foreign-key :app-completer/entityId))
+
+  (relation :app-completer/componentExposesPipeline
+    (:from :app-completer/McpComponent)
+    (:to :app-completer/ResolvePipeline)
+    (:foreign-key :app-completer/entityId))
+
+  (action :app-completer/publish-completer-artifact
+    (:target :app-completer/CompleterArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a CompleterArtifact as published, setting the publicationTimestamp and isPublished flag to true."))
+
+  (action :app-completer/rebuild-pipeline-wasm
+    (:target :app-completer/ResolvePipeline)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a recompilation of the WASM binary for a ResolvePipeline, updating buildTimestamp and resetting isOperational to false until compilation succeeds."))
+
+  (action :app-completer/run-compliance-assessment
+    (:target :app-completer/ComplianceAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new ComplianceAssessment for an artifact by evaluating it against the active KotobaRegistry rules."))
+
+  (action :app-completer/deploy-mcp-component
+    (:target :app-completer/McpComponent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys an McpComponent to its configured endpoint, updating deploymentTimestamp and setting isDeployed to true."))
+
+  (action :app-completer/deactivate-kotoba-registry
+    (:target :app-completer/KotobaRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets isActive to false on a KotobaRegistry, preventing new compliance assessments from referencing it."))
+
+)

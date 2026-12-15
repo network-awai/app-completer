@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-completer-v1",
+  "ontologyApiName": "networkAwaiAppCompleter",
+  "ontologySha256": "56beaa99d493fc0d28b44690fea9825fea47d07187941e6783eca30af1063601",
+  "ontologyMetadataSha256": "a9e48b9825c90ef2b962dda1ba2c5f36b4f9c79de2de55a63ef998aa48bbcbed",
+  "sdkTreeSha256": "f86ecdda2bfff0d46dd0ffadb98180a0775843a34f7e66c2c7113ab8e4be5afe",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "fe28dfbc3d65ad34f30821b3215bba71fb47b51648fbc436faccd8c58439a46e"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "45bc7990da3af9c892829c13a3f58eeb6fe64794fd3bdbd1a923b9d107cd1046"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "0568e95633d1ef17a264dcf5dbace4cb6aed3baa8b367df39c4e52ce845aa4df"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateKotobaRegistry.ts",
+      "sha256": "99cdbad0e5bc5a88ebd3afa5f46bf5dc40720690bddd11620f6c0c6f1660265d"
+    },
+    {
+      "path": "sdk/ontology/actions/deployMcpComponent.ts",
+      "sha256": "940216ddaa39500a818af45a7b5ec46be79b5d840b822c6f7155a31f84653f2d"
+    },
+    {
+      "path": "sdk/ontology/actions/publishCompleterArtifact.ts",
+      "sha256": "bf2b3b368471e0fc701196fe4d2298baa7fab67e71f11c9df20a893d695d57ed"
+    },
+    {
+      "path": "sdk/ontology/actions/rebuildPipelineWasm.ts",
+      "sha256": "9691003728ff4132b7994edf368dd1b0541c3f6531937bda9072015104679ae1"
+    },
+    {
+      "path": "sdk/ontology/actions/runComplianceAssessment.ts",
+      "sha256": "d8ea829a43e7b0d0b6a869517f9f1b46d3be743a9af81451e1d429a3b92f90fe"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "af97b146bdb33887ed1fd6df477a78afcf7754db7a928a5d46dc81dfc3844920"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "bffb5a1f0383b187d1ad0d4f503b2a318efe72a945f24b1495640498dbfdfeeb"
+    },
+    {
+      "path": "sdk/ontology/objects/CompleterArtifact.ts",
+      "sha256": "77b0be452dc808b2f2ee7d45650faaa6ae884691bcac54bb59ce72af328607ce"
+    },
+    {
+      "path": "sdk/ontology/objects/ComplianceAssessment.ts",
+      "sha256": "d5adda913209a1b18742947961e7798b94be429430f257c5a6e1961bab21a48e"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaRegistry.ts",
+      "sha256": "3e0f67be91da83fa284e69b84b86153db5ba9f63111808eab30e4cd3b0ab9701"
+    },
+    {
+      "path": "sdk/ontology/objects/McpComponent.ts",
+      "sha256": "327d83a73912bf7f62a3b73da00370ec8f7e279755b3cd356b98eaa85e8d69e6"
+    },
+    {
+      "path": "sdk/ontology/objects/ResolvePipeline.ts",
+      "sha256": "b194857e923f6bf6ba239132c7e72f698cf9b2fb453b4c2f3dade35d44cd50c1"
+    },
+    {
+      "path": "sdk/ontology/objects/ScorePipeline.ts",
+      "sha256": "e7dff2b34c4525512975224f5e117a06d2f026157caa64204269d86b3a6745a7"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
