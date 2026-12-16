@@ -13,8 +13,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CompleterArtifact,
   ComplianceAssessment,
+  RepositoryAnchor,
   KotobaRegistry,
   McpComponent,
+  SekaiShushuDomain,
   ResolvePipeline,
   ScorePipeline,
 } from './ontology/objects.js';

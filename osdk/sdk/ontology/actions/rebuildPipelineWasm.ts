@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rebuildPipelineWasm {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    compilerVersion: {
+      displayName: 'CompilerVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,20 +53,44 @@ export namespace rebuildPipelineWasm {
       nullable: false;
       type: 'string';
     };
-    isOperational: {
-      displayName: 'IsOperational';
+    lastBuildAt: {
+      displayName: 'LastBuildAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
     };
-    pipelineName: {
-      displayName: 'PipelineName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    optimizationLevel: {
+      displayName: 'OptimizationLevel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    outputWasmPath: {
+      displayName: 'OutputWasmPath';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceClojurePath: {
-      displayName: 'SourceClojurePath';
+    pipelineId: {
+      displayName: 'PipelineId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceEntry: {
+      displayName: 'SourceEntry';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,19 +107,15 @@ export namespace rebuildPipelineWasm {
       nullable: false;
       type: 'string';
     };
-    wasmBinaryPath: {
-      displayName: 'WasmBinaryPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Triggers a recompilation of the WASM binary for a ResolvePipeline, updating buildTimestamp and resetting isOperational to false until compilation succeeds.
+   * Triggers a ClojureScript rebuild of the pipeline WASM binary and updates build metadata.
    */
   export interface Params {
-    readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compilerVersion?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,23 +127,29 @@ export namespace rebuildPipelineWasm {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOperational?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastBuildAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly pipelineName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceClojurePath: ActionParam.PrimitiveType<'string'>;
+    readonly optimizationLevel?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly outputWasmPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly pipelineId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceEntry: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wasmBinaryPath: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a recompilation of the WASM binary for a ResolvePipeline, updating buildTimestamp and resetting isOperational to false until compilation succeeds.
+     * Triggers a ClojureScript rebuild of the pipeline WASM binary and updates build metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rebuildPipelineWasm.Params,
@@ -132,29 +164,33 @@ export namespace rebuildPipelineWasm {
 }
 
 /**
- * Triggers a recompilation of the WASM binary for a ResolvePipeline, updating buildTimestamp and resetting isOperational to false until compilation succeeds.
+ * Triggers a ClojureScript rebuild of the pipeline WASM binary and updates build metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [compilerVersion]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOperational]
- * @param {ActionParam.PrimitiveType<"string">} pipelineName
- * @param {ActionParam.PrimitiveType<"string">} sourceClojurePath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastBuildAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [optimizationLevel]
+ * @param {ActionParam.PrimitiveType<"string">} outputWasmPath
+ * @param {ActionParam.PrimitiveType<"string">} pipelineId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceEntry
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wasmBinaryPath
  */
 export interface rebuildPipelineWasm extends ActionDefinition<rebuildPipelineWasm.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rebuildPipelineWasm';
-    description: 'Triggers a recompilation of the WASM binary for a ResolvePipeline, updating buildTimestamp and resetting isOperational to false until compilation succeeds.';
+    description: 'Triggers a ClojureScript rebuild of the pipeline WASM binary and updates build metadata.';
     displayName: 'Rebuild Pipeline WASM';
     modifiedEntities: {
       ResolvePipeline: {

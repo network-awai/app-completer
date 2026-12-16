@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CompleterArtifact } from './CompleterArtifact.js';
-import type { KotobaRegistry } from './KotobaRegistry.js';
+import type { McpComponent } from './McpComponent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +17,52 @@ import type {
 
 export namespace ComplianceAssessment {
   export type PropertyKeys =
-    | 'assessmentTimestamp'
-    | 'complianceScore'
+    | 'assessedAt'
+    | 'assessmentId'
+    | 'bpmnProcessId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCompliant'
+    | 'ontologyVerificationState'
+    | 'overallScore'
+    | 'passing'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'violationCount';
+    | 'violationsCount';
 
   export interface Links {
-    readonly assessedArtifact: $SingleLinkAccessor<CompleterArtifact>;
-    readonly validatingAssessments: KotobaRegistry.ObjectSet;
+    readonly evaluatedComponent: $SingleLinkAccessor<McpComponent>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentTimestamp'
+     *   display name: 'AssessedAt'
      */
-    readonly assessmentTimestamp: $PropType['timestamp'] | undefined;
+    readonly assessedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ComplianceScore'
+     *   display name: 'AssessmentId'
      */
-    readonly complianceScore: $PropType['double'] | undefined;
+    readonly assessmentId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BpmnProcessId'
+     */
+    readonly bpmnProcessId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +96,27 @@ export namespace ComplianceAssessment {
     /**
      *   property status: active
      *
-     *   display name: 'IsCompliant'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCompliant: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OverallScore'
+     */
+    readonly overallScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Passing'
+     */
+    readonly passing: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +132,9 @@ export namespace ComplianceAssessment {
     /**
      *   property status: active
      *
-     *   display name: 'ViolationCount'
+     *   display name: 'ViolationsCount'
      */
-    readonly violationCount: $PropType['integer'] | undefined;
+    readonly violationsCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,7 +165,7 @@ export interface ComplianceAssessment extends $ObjectTypeDefinition {
     strictProps: ComplianceAssessment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ComplianceAssessment';
-    description: 'An evaluation record produced by the BPMN compliance evaluation process, scoring an artifact against Kotoba S-form rules.';
+    description: 'A BPMN-driven compliance evaluation run against the app-completer pipeline artifacts and deployment posture.';
     displayName: 'Compliance Assessment';
     icon: {
       type: 'blueprint';
@@ -141,14 +174,13 @@ export interface ComplianceAssessment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assessedArtifact: $ObjectMetadata.Link<CompleterArtifact, false>;
-      validatingAssessments: $ObjectMetadata.Link<KotobaRegistry, true>;
+      evaluatedComponent: $ObjectMetadata.Link<McpComponent, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,15 +189,27 @@ export interface ComplianceAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentTimestamp'
+       *   display name: 'AssessedAt'
        */
-      assessmentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      assessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ComplianceScore'
+       *   display name: 'AssessmentId'
        */
-      complianceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      assessmentId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BpmnProcessId'
+       */
+      bpmnProcessId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +243,27 @@ export interface ComplianceAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCompliant'
+       *   display name: 'OntologyVerificationState'
        */
-      isCompliant: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OverallScore'
+       */
+      overallScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Passing'
+       */
+      passing: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,9 +279,9 @@ export interface ComplianceAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ViolationCount'
+       *   display name: 'ViolationsCount'
        */
-      violationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      violationsCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.ComplianceAssessment';
     status: 'ACTIVE';
