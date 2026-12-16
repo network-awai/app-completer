@@ -17,30 +17,40 @@ import type {
 
 export namespace ScorePipeline {
   export type PropertyKeys =
-    | 'buildTimestamp'
+    | 'canonicalTargetId'
+    | 'compilerVersion'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'pipelineName'
-    | 'sourceClojurePath'
+    | 'lastBuildAt'
+    | 'ontologyVerificationState'
+    | 'optimizationLevel'
+    | 'outputWasmPath'
+    | 'pipelineId'
+    | 'repositoryAnchorId'
+    | 'sourceEntry'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wasmBinaryPath';
+    | 'validationDigest';
 
   export interface Links {
-    readonly scorePipeline: $SingleLinkAccessor<CompleterArtifact>;
+    readonly producedScoreArtifacts: CompleterArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompilerVersion'
+     */
+    readonly compilerVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +84,45 @@ export namespace ScorePipeline {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'LastBuildAt'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly lastBuildAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pipelineName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceClojurePath'
+     *   display name: 'OptimizationLevel'
      */
-    readonly sourceClojurePath: $PropType['string'] | undefined;
+    readonly optimizationLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OutputWasmPath'
+     */
+    readonly outputWasmPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineId'
+     */
+    readonly pipelineId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceEntry'
+     */
+    readonly sourceEntry: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +135,6 @@ export namespace ScorePipeline {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WasmBinaryPath'
-     */
-    readonly wasmBinaryPath: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +165,7 @@ export interface ScorePipeline extends $ObjectTypeDefinition {
     strictProps: ScorePipeline.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ScorePipeline';
-    description: 'A WASM-compiled ClojureScript pipeline that scores artifacts for quality and compliance metrics.';
+    description: 'The ClojureScript pipeline definition and WASM compilation target for the completer-score dApp (aiueos/completer_score).';
     displayName: 'Score Pipeline';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface ScorePipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      scorePipeline: $ObjectMetadata.Link<CompleterArtifact, false>;
+      producedScoreArtifacts: $ObjectMetadata.Link<CompleterArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,15 @@ export interface ScorePipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompilerVersion'
+       */
+      compilerVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +231,45 @@ export interface ScorePipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'LastBuildAt'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastBuildAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineName'
+       *   display name: 'OntologyVerificationState'
        */
-      pipelineName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceClojurePath'
+       *   display name: 'OptimizationLevel'
        */
-      sourceClojurePath: $PropertyDef<'string', 'nullable', 'single'>;
+      optimizationLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OutputWasmPath'
+       */
+      outputWasmPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineId'
+       */
+      pipelineId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceEntry'
+       */
+      sourceEntry: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +282,6 @@ export interface ScorePipeline extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WasmBinaryPath'
-       */
-      wasmBinaryPath: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ScorePipeline';
     status: 'ACTIVE';

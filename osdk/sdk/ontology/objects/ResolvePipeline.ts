@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CompleterArtifact } from './CompleterArtifact.js';
-import type { McpComponent } from './McpComponent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +17,40 @@ import type {
 
 export namespace ResolvePipeline {
   export type PropertyKeys =
-    | 'buildTimestamp'
+    | 'canonicalTargetId'
+    | 'compilerVersion'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'pipelineName'
-    | 'sourceClojurePath'
+    | 'lastBuildAt'
+    | 'ontologyVerificationState'
+    | 'optimizationLevel'
+    | 'outputWasmPath'
+    | 'pipelineId'
+    | 'repositoryAnchorId'
+    | 'sourceEntry'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wasmBinaryPath';
+    | 'validationDigest';
 
   export interface Links {
-    readonly mcpComponent: $SingleLinkAccessor<McpComponent>;
-    readonly resolvePipeline: $SingleLinkAccessor<CompleterArtifact>;
+    readonly producedArtifacts: CompleterArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompilerVersion'
+     */
+    readonly compilerVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,21 +84,45 @@ export namespace ResolvePipeline {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'LastBuildAt'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly lastBuildAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pipelineName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceClojurePath'
+     *   display name: 'OptimizationLevel'
      */
-    readonly sourceClojurePath: $PropType['string'] | undefined;
+    readonly optimizationLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OutputWasmPath'
+     */
+    readonly outputWasmPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineId'
+     */
+    readonly pipelineId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceEntry'
+     */
+    readonly sourceEntry: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,12 +135,6 @@ export namespace ResolvePipeline {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WasmBinaryPath'
-     */
-    readonly wasmBinaryPath: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +165,7 @@ export interface ResolvePipeline extends $ObjectTypeDefinition {
     strictProps: ResolvePipeline.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResolvePipeline';
-    description: 'A WASM-compiled ClojureScript pipeline responsible for resolving AI-generated content against reference corpora.';
+    description: 'The ClojureScript pipeline definition and WASM compilation target for the completer-resolve dApp (aiueos/completer_resolve).';
     displayName: 'Resolve Pipeline';
     icon: {
       type: 'blueprint';
@@ -148,14 +174,13 @@ export interface ResolvePipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      mcpComponent: $ObjectMetadata.Link<McpComponent, false>;
-      resolvePipeline: $ObjectMetadata.Link<CompleterArtifact, false>;
+      producedArtifacts: $ObjectMetadata.Link<CompleterArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +189,15 @@ export interface ResolvePipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompilerVersion'
+       */
+      compilerVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +231,45 @@ export interface ResolvePipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'LastBuildAt'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastBuildAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineName'
+       *   display name: 'OntologyVerificationState'
        */
-      pipelineName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceClojurePath'
+       *   display name: 'OptimizationLevel'
        */
-      sourceClojurePath: $PropertyDef<'string', 'nullable', 'single'>;
+      optimizationLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OutputWasmPath'
+       */
+      outputWasmPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineId'
+       */
+      pipelineId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceEntry'
+       */
+      sourceEntry: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,12 +282,6 @@ export interface ResolvePipeline extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WasmBinaryPath'
-       */
-      wasmBinaryPath: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ResolvePipeline';
     status: 'ACTIVE';

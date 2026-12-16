@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runComplianceAssessment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assessmentTimestamp: {
-      displayName: 'AssessmentTimestamp';
+    assessedAt: {
+      displayName: 'AssessedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
-    complianceScore: {
-      displayName: 'ComplianceScore';
+    assessmentId: {
+      displayName: 'AssessmentId';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
+    };
+    bpmnProcessId: {
+      displayName: 'BpmnProcessId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,11 +65,29 @@ export namespace runComplianceAssessment {
       nullable: false;
       type: 'string';
     };
-    isCompliant: {
-      displayName: 'IsCompliant';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    overallScore: {
+      displayName: 'OverallScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    passing: {
+      displayName: 'Passing';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,21 +101,25 @@ export namespace runComplianceAssessment {
       nullable: false;
       type: 'string';
     };
-    violationCount: {
-      displayName: 'ViolationCount';
+    violationsCount: {
+      displayName: 'ViolationsCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
   };
 
   /**
-   * Initiates a new ComplianceAssessment for an artifact by evaluating it against the active KotobaRegistry rules.
+   * Executes the evaluate-compliance BPMN process against the current pipeline and deployment posture.
    */
   export interface Params {
-    readonly assessmentTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly assessedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly complianceScore: ActionParam.PrimitiveType<'double'>;
+    readonly assessmentId: ActionParam.PrimitiveType<'string'>;
+
+    readonly bpmnProcessId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,19 +131,25 @@ export namespace runComplianceAssessment {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompliant?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly overallScore: ActionParam.PrimitiveType<'double'>;
+
+    readonly passing?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly violationCount: ActionParam.PrimitiveType<'integer'>;
+    readonly violationsCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new ComplianceAssessment for an artifact by evaluating it against the active KotobaRegistry rules.
+     * Executes the evaluate-compliance BPMN process against the current pipeline and deployment posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runComplianceAssessment.Params,
@@ -124,28 +164,33 @@ export namespace runComplianceAssessment {
 }
 
 /**
- * Initiates a new ComplianceAssessment for an artifact by evaluating it against the active KotobaRegistry rules.
+ * Executes the evaluate-compliance BPMN process against the current pipeline and deployment posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} assessmentTimestamp
- * @param {ActionParam.PrimitiveType<"double">} complianceScore
+ * @param {ActionParam.PrimitiveType<"timestamp">} [assessedAt]
+ * @param {ActionParam.PrimitiveType<"string">} assessmentId
+ * @param {ActionParam.PrimitiveType<"string">} bpmnProcessId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompliant]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} overallScore
+ * @param {ActionParam.PrimitiveType<"boolean">} [passing]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} violationCount
+ * @param {ActionParam.PrimitiveType<"integer">} [violationsCount]
  */
 export interface runComplianceAssessment extends ActionDefinition<runComplianceAssessment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runComplianceAssessment';
-    description: 'Initiates a new ComplianceAssessment for an artifact by evaluating it against the active KotobaRegistry rules.';
+    description: 'Executes the evaluate-compliance BPMN process against the current pipeline and deployment posture.';
     displayName: 'Run Compliance Assessment';
     modifiedEntities: {
       ComplianceAssessment: {

@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ResolvePipeline } from './ResolvePipeline.js';
+import type { CompleterArtifact } from './CompleterArtifact.js';
+import type { ComplianceAssessment } from './ComplianceAssessment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +18,41 @@ import type {
 
 export namespace McpComponent {
   export type PropertyKeys =
-    | 'componentName'
+    | 'canonicalTargetId'
+    | 'componentId'
     | 'createdAt'
-    | 'deploymentTimestamp'
+    | 'deployedAt'
+    | 'deploymentSucceeded'
     | 'egressPermitted'
-    | 'endpointUrl'
     | 'entityId'
+    | 'entryPoint'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployed'
+    | 'ontologyVerificationState'
+    | 'proxyTarget'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerName';
 
   export interface Links {
-    readonly exposedPipelines: ResolvePipeline.ObjectSet;
+    readonly complianceAssessments: ComplianceAssessment.ObjectSet;
+    readonly deployingArtifact: $SingleLinkAccessor<CompleterArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComponentName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly componentName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComponentId'
+     */
+    readonly componentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +62,15 @@ export namespace McpComponent {
     /**
      *   property status: active
      *
-     *   display name: 'DeploymentTimestamp'
+     *   display name: 'DeployedAt'
      */
-    readonly deploymentTimestamp: $PropType['timestamp'] | undefined;
+    readonly deployedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeploymentSucceeded'
+     */
+    readonly deploymentSucceeded: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -61,15 +80,15 @@ export namespace McpComponent {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointUrl'
-     */
-    readonly endpointUrl: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntryPoint'
+     */
+    readonly entryPoint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +104,21 @@ export namespace McpComponent {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDeployed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProxyTarget'
+     */
+    readonly proxyTarget: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +131,12 @@ export namespace McpComponent {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerName'
+     */
+    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +167,7 @@ export interface McpComponent extends $ObjectTypeDefinition {
     strictProps: McpComponent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'McpComponent';
-    description: 'A Model Context Protocol component that exposes the completer pipeline as an MCP tool for AI agent integration.';
+    description: 'A Model Context Protocol component deployed via Cloudflare Workers (wrangler) to expose completer capabilities as MCP tools.';
     displayName: 'MCP Component';
     icon: {
       type: 'blueprint';
@@ -139,13 +176,14 @@ export interface McpComponent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      exposedPipelines: $ObjectMetadata.Link<ResolvePipeline, true>;
+      complianceAssessments: $ObjectMetadata.Link<ComplianceAssessment, true>;
+      deployingArtifact: $ObjectMetadata.Link<CompleterArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +192,15 @@ export interface McpComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComponentName'
+       *   display name: 'CanonicalTargetId'
        */
-      componentName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComponentId'
+       */
+      componentId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +210,15 @@ export interface McpComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeploymentTimestamp'
+       *   display name: 'DeployedAt'
        */
-      deploymentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeploymentSucceeded'
+       */
+      deploymentSucceeded: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,15 +228,15 @@ export interface McpComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointUrl'
-       */
-      endpointUrl: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntryPoint'
+       */
+      entryPoint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +252,21 @@ export interface McpComponent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
+       *   display name: 'OntologyVerificationState'
        */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProxyTarget'
+       */
+      proxyTarget: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +279,12 @@ export interface McpComponent extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerName'
+       */
+      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.McpComponent';
     status: 'ACTIVE';

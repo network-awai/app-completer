@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishCompleterArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactUri: {
-      displayName: 'ArtifactUri';
+    artifactId: {
+      displayName: 'ArtifactId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    contentHash: {
-      displayName: 'ContentHash';
+    artifactKind: {
+      displayName: 'ArtifactKind';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,29 +53,41 @@ export namespace publishCompleterArtifact {
       nullable: false;
       type: 'string';
     };
-    generationTimestamp: {
-      displayName: 'GenerationTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    publicationTimestamp: {
-      displayName: 'PublicationTimestamp';
+    provenanceDigest: {
+      displayName: 'ProvenanceDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publicationDigest: {
+      displayName: 'PublicationDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,15 +101,23 @@ export namespace publishCompleterArtifact {
       nullable: false;
       type: 'string';
     };
+    wasmDigest: {
+      displayName: 'WasmDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Marks a CompleterArtifact as published, setting the publicationTimestamp and isPublished flag to true.
+   * Publishes a compiled WASM artifact with provenance and publication digests, binding it to VALIDATE_AND_EXECUTE admission.
    */
   export interface Params {
-    readonly artifactUri: ActionParam.PrimitiveType<'string'>;
+    readonly artifactId: ActionParam.PrimitiveType<'string'>;
 
-    readonly contentHash: ActionParam.PrimitiveType<'string'>;
+    readonly artifactKind: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,23 +127,29 @@ export namespace publishCompleterArtifact {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publicationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly provenanceDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publicationDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wasmDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a CompleterArtifact as published, setting the publicationTimestamp and isPublished flag to true.
+     * Publishes a compiled WASM artifact with provenance and publication digests, binding it to VALIDATE_AND_EXECUTE admission.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishCompleterArtifact.Params,
@@ -132,29 +164,33 @@ export namespace publishCompleterArtifact {
 }
 
 /**
- * Marks a CompleterArtifact as published, setting the publicationTimestamp and isPublished flag to true.
+ * Publishes a compiled WASM artifact with provenance and publication digests, binding it to VALIDATE_AND_EXECUTE admission.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactUri
- * @param {ActionParam.PrimitiveType<"string">} contentHash
+ * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} artifactKind
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} generationTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"timestamp">} [publicationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [provenanceDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [publicationDigest]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} wasmDigest
  */
 export interface publishCompleterArtifact extends ActionDefinition<publishCompleterArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishCompleterArtifact';
-    description: 'Marks a CompleterArtifact as published, setting the publicationTimestamp and isPublished flag to true.';
+    description: 'Publishes a compiled WASM artifact with provenance and publication digests, binding it to VALIDATE_AND_EXECUTE admission.';
     displayName: 'Publish Completer Artifact';
     modifiedEntities: {
       CompleterArtifact: {

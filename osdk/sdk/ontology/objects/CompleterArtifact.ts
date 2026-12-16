@@ -3,7 +3,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResolvePipeline } from './ResolvePipeline.js';
 import type { ScorePipeline } from './ScorePipeline.js';
-import type { ComplianceAssessment } from './ComplianceAssessment.js';
+import type { KotobaRegistry } from './KotobaRegistry.js';
+import type { McpComponent } from './McpComponent.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +22,51 @@ import type {
 
 export namespace CompleterArtifact {
   export type PropertyKeys =
-    | 'artifactUri'
-    | 'contentHash'
+    | 'artifactId'
+    | 'artifactKind'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generationTimestamp'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'publicationTimestamp'
+    | 'ontologyVerificationState'
+    | 'provenanceDigest'
+    | 'publicationDigest'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wasmDigest';
 
   export interface Links {
-    readonly complianceAssessments: ComplianceAssessment.ObjectSet;
-    readonly resolvedArtifacts: ResolvePipeline.ObjectSet;
-    readonly scoredArtifacts: ScorePipeline.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly deployedComponents: McpComponent.ObjectSet;
+    readonly governingRegistry: $SingleLinkAccessor<KotobaRegistry>;
+    readonly producingPipeline: $SingleLinkAccessor<ResolvePipeline>;
+    readonly producingScorePipeline: $SingleLinkAccessor<ScorePipeline>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactUri'
+     *   display name: 'ArtifactId'
      */
-    readonly artifactUri: $PropType['string'] | undefined;
+    readonly artifactId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'ArtifactKind'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly artifactKind: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,27 +94,39 @@ export namespace CompleterArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'GenerationTimestamp'
-     */
-    readonly generationTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationTimestamp'
+     *   display name: 'ProvenanceDigest'
      */
-    readonly publicationTimestamp: $PropType['timestamp'] | undefined;
+    readonly provenanceDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublicationDigest'
+     */
+    readonly publicationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,6 +139,12 @@ export namespace CompleterArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WasmDigest'
+     */
+    readonly wasmDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -141,7 +175,7 @@ export interface CompleterArtifact extends $ObjectTypeDefinition {
     strictProps: CompleterArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CompleterArtifact';
-    description: 'A generated or resolved content artifact produced by the app-completer pipeline, tracked through its lifecycle from creation to publication.';
+    description: 'A published WASM artifact (resolve or score) produced by the ClojureScript pipeline and registered in the AIUEOS dApp layer.';
     displayName: 'Completer Artifact';
     icon: {
       type: 'blueprint';
@@ -150,15 +184,18 @@ export interface CompleterArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      complianceAssessments: $ObjectMetadata.Link<ComplianceAssessment, true>;
-      resolvedArtifacts: $ObjectMetadata.Link<ResolvePipeline, true>;
-      scoredArtifacts: $ObjectMetadata.Link<ScorePipeline, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      deployedComponents: $ObjectMetadata.Link<McpComponent, true>;
+      governingRegistry: $ObjectMetadata.Link<KotobaRegistry, false>;
+      producingPipeline: $ObjectMetadata.Link<ResolvePipeline, false>;
+      producingScorePipeline: $ObjectMetadata.Link<ScorePipeline, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +204,21 @@ export interface CompleterArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactUri'
+       *   display name: 'ArtifactId'
        */
-      artifactUri: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'ArtifactKind'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactKind: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,27 +246,39 @@ export interface CompleterArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GenerationTimestamp'
-       */
-      generationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationTimestamp'
+       *   display name: 'ProvenanceDigest'
        */
-      publicationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      provenanceDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublicationDigest'
+       */
+      publicationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,6 +291,12 @@ export interface CompleterArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WasmDigest'
+       */
+      wasmDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CompleterArtifact';
     status: 'ACTIVE';

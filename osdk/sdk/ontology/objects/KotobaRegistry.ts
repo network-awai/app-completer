@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ComplianceAssessment } from './ComplianceAssessment.js';
+import type { CompleterArtifact } from './CompleterArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,52 @@ import type {
 
 export namespace KotobaRegistry {
   export type PropertyKeys =
+    | 'actionTypeCount'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deactivated'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastUpdated'
+    | 'linkTypeCount'
+    | 'objectTypeCount'
+    | 'ontologyVerificationState'
+    | 'registryId'
     | 'registryVersion'
-    | 'ruleCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly kotobaRegistry: $SingleLinkAccessor<ComplianceAssessment>;
+    readonly governedArtifacts: CompleterArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'ActionTypeCount'
+     */
+    readonly actionTypeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Deactivated'
+     */
+    readonly deactivated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +90,27 @@ export namespace KotobaRegistry {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LinkTypeCount'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly linkTypeCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'ObjectTypeCount'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly objectTypeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistryId'
+     */
+    readonly registryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +120,9 @@ export namespace KotobaRegistry {
     /**
      *   property status: active
      *
-     *   display name: 'RuleCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +165,7 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
     strictProps: KotobaRegistry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaRegistry';
-    description: 'The Kotoba S-form registry that defines compliance rules, type schemas, and evaluation logic for artifact validation.';
+    description: 'The Kotoba S-form registry that governs ontology object types, link types, and action types for the app-completer domain.';
     displayName: 'Kotoba Registry';
     icon: {
       type: 'blueprint';
@@ -139,13 +174,13 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      kotobaRegistry: $ObjectMetadata.Link<ComplianceAssessment, false>;
+      governedArtifacts: $ObjectMetadata.Link<CompleterArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +189,27 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ActionTypeCount'
+       */
+      actionTypeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Deactivated'
+       */
+      deactivated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +237,27 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LinkTypeCount'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      linkTypeCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'ObjectTypeCount'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      objectTypeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistryId'
+       */
+      registryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +267,9 @@ export interface KotobaRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RuleCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

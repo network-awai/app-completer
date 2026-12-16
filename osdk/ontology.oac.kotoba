@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.appcompleter.ontology
+(ontology network.awai.appcompleterontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-completer")
-  (:iri-base "https://itonami.cloud/ns/app-completer#")
+  (:iri-base "https://itonami.cloud/ns/app-completer-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :app-completer/CompleterArtifact
+  (class :app-completer-ontology/CompleterArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:app-completer/DomainGovernedArtifact])
-    (:primary-key :app-completer/entityId)
-    (:required [:app-completer/entityId :app-completer/artifactUri :app-completer/contentHash :app-completer/generationTimestamp :app-completer/publicationTimestamp :app-completer/isPublished])
-    (:invariant "Every CompleterArtifact must carry a valid contentHash and a generationTimestamp prior to any compliance assessment.")
-    (:meaning "governed-entity"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-completer-ontology/entityId)
+    (:required [:app-completer-ontology/entityId :app-completer-ontology/artifactId :app-completer-ontology/artifactKind :app-completer-ontology/wasmDigest :app-completer-ontology/provenanceDigest :app-completer-ontology/publicationDigest :app-completer-ontology/publishedAt])
+    (:invariant "Every CompleterArtifact must carry a non-null wasmDigest, provenanceDigest, and publicationDigest that are mutually consistent and verified")
+    (:meaning "Governance invariant"))
 
-  (class :app-completer/ResolvePipeline
+  (class :app-completer-ontology/ResolvePipeline
     (:extends [:kotoba/Resource])
-    (:implements [:app-completer/DomainGovernedArtifact])
-    (:primary-key :app-completer/entityId)
-    (:required [:app-completer/entityId :app-completer/pipelineName :app-completer/wasmBinaryPath :app-completer/sourceClojurePath :app-completer/buildTimestamp :app-completer/isOperational])
-    (:invariant "A ResolvePipeline or ScorePipeline must have a non-null wasmBinaryPath and a buildTimestamp within the last 90 days to remain operational.")
-    (:meaning "processing-unit"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-completer-ontology/entityId)
+    (:required [:app-completer-ontology/entityId :app-completer-ontology/pipelineId :app-completer-ontology/sourceEntry :app-completer-ontology/outputWasmPath :app-completer-ontology/compilerVersion :app-completer-ontology/optimizationLevel :app-completer-ontology/lastBuildAt])
+    (:invariant "A KotobaRegistry with deactivated=true must reject all downstream action types targeting CompleterArtifact, McpComponent, or ComplianceAsses")
+    (:meaning "Lifecycle constraint"))
 
-  (class :app-completer/ScorePipeline
+  (class :app-completer-ontology/ScorePipeline
     (:extends [:kotoba/Resource])
-    (:implements [:app-completer/DomainGovernedArtifact])
-    (:primary-key :app-completer/entityId)
-    (:required [:app-completer/entityId :app-completer/pipelineName :app-completer/wasmBinaryPath :app-completer/sourceClojurePath :app-completer/buildTimestamp :app-completer/isOperational])
-    (:invariant "A KotobaRegistry with isActive=false must not be referenced by any ComplianceAssessment created after its deactivation timestamp.")
-    (:meaning "rule-authority"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-completer-ontology/entityId)
+    (:required [:app-completer-ontology/entityId :app-completer-ontology/pipelineId :app-completer-ontology/sourceEntry :app-completer-ontology/outputWasmPath :app-completer-ontology/compilerVersion :app-completer-ontology/optimizationLevel :app-completer-ontology/lastBuildAt])
+    (:invariant "CompleterArtifact.egressPermitted must be false unless explicitly authorized under Green-Cross ADR-2608130100, and any MCP component deploym")
+    (:meaning "Security invariant"))
 
-  (class :app-completer/KotobaRegistry
+  (class :app-completer-ontology/KotobaRegistry
     (:extends [:kotoba/Resource])
-    (:implements [:app-completer/DomainGovernedArtifact])
-    (:primary-key :app-completer/entityId)
-    (:required [:app-completer/entityId :app-completer/registryVersion :app-completer/ruleCount :app-completer/lastUpdated :app-completer/isActive])
-    (:invariant "A ComplianceAssessment must have a complianceScore in the range [0.0, 1.0] and a non-negative violationCount.")
-    (:meaning "evaluation-record"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-completer-ontology/entityId)
+    (:required [:app-completer-ontology/entityId :app-completer-ontology/registryId :app-completer-ontology/registryVersion :app-completer-ontology/objectTypeCount :app-completer-ontology/linkTypeCount :app-completer-ontology/actionTypeCount :app-completer-ontology/deactivated])
+    (:invariant "Rebuild actions on ResolvePipeline or ScorePipeline must be idempotent: repeated invocations with identical source inputs must produce ident")
+    (:meaning "Operational invariant"))
 
-  (class :app-completer/ComplianceAssessment
+  (class :app-completer-ontology/McpComponent
     (:extends [:kotoba/Resource])
-    (:implements [:app-completer/DomainGovernedArtifact])
-    (:primary-key :app-completer/entityId)
-    (:required [:app-completer/entityId :app-completer/complianceScore :app-completer/violationCount :app-completer/assessmentTimestamp :app-completer/isCompliant])
-    (:invariant "An McpComponent with isDeployed=true must have a valid endpointUrl and a deploymentTimestamp no older than 30 days.")
-    (:meaning "exposed-service"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-completer-ontology/entityId)
+    (:required [:app-completer-ontology/entityId :app-completer-ontology/componentId :app-completer-ontology/workerName :app-completer-ontology/entryPoint :app-completer-ontology/proxyTarget :app-completer-ontology/deployedAt :app-completer-ontology/deploymentSucceeded])
+    (:invariant "A ComplianceAssessment with passing=false must block any associated McpComponent from receiving a healthCheckPassing=true status until remed")
+    (:meaning "Quality gate"))
 
-  (class :app-completer/McpComponent
+  (class :app-completer-ontology/ComplianceAssessment
     (:extends [:kotoba/Resource])
-    (:implements [:app-completer/DomainGovernedArtifact])
-    (:primary-key :app-completer/entityId)
-    (:required [:app-completer/entityId :app-completer/componentName :app-completer/endpointUrl :app-completer/deploymentTimestamp :app-completer/isDeployed])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :app-completer-ontology/entityId)
+    (:required [:app-completer-ontology/entityId :app-completer-ontology/assessmentId :app-completer-ontology/bpmnProcessId :app-completer-ontology/overallScore :app-completer-ontology/passing :app-completer-ontology/violationsCount :app-completer-ontology/assessedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A Model Context Protocol component that exposes the completer pipeline as an MCP tool for AI agent integration."))
+    (:meaning "A BPMN-driven compliance evaluation run against the app-completer pipeline artifacts and deployment posture."))
 
-  (relation :app-completer/artifactResolvedBy
-    (:from :app-completer/CompleterArtifact)
-    (:to :app-completer/ResolvePipeline)
-    (:foreign-key :app-completer/entityId))
+  (relation :app-completer-ontology/producesArtifact
+    (:from :app-completer-ontology/ResolvePipeline)
+    (:to :app-completer-ontology/CompleterArtifact)
+    (:foreign-key :app-completer-ontology/entityId))
 
-  (relation :app-completer/artifactScoredBy
-    (:from :app-completer/CompleterArtifact)
-    (:to :app-completer/ScorePipeline)
-    (:foreign-key :app-completer/entityId))
+  (relation :app-completer-ontology/producesScoreArtifact
+    (:from :app-completer-ontology/ScorePipeline)
+    (:to :app-completer-ontology/CompleterArtifact)
+    (:foreign-key :app-completer-ontology/entityId))
 
-  (relation :app-completer/artifactAssessedAgainst
-    (:from :app-completer/CompleterArtifact)
-    (:to :app-completer/ComplianceAssessment)
-    (:foreign-key :app-completer/entityId))
+  (relation :app-completer-ontology/governsRegistry
+    (:from :app-completer-ontology/KotobaRegistry)
+    (:to :app-completer-ontology/CompleterArtifact)
+    (:foreign-key :app-completer-ontology/entityId))
 
-  (relation :app-completer/assessmentValidatedBy
-    (:from :app-completer/ComplianceAssessment)
-    (:to :app-completer/KotobaRegistry)
-    (:foreign-key :app-completer/entityId))
+  (relation :app-completer-ontology/deploysComponent
+    (:from :app-completer-ontology/CompleterArtifact)
+    (:to :app-completer-ontology/McpComponent)
+    (:foreign-key :app-completer-ontology/entityId))
 
-  (relation :app-completer/componentExposesPipeline
-    (:from :app-completer/McpComponent)
-    (:to :app-completer/ResolvePipeline)
-    (:foreign-key :app-completer/entityId))
+  (relation :app-completer-ontology/evaluatesAssessment
+    (:from :app-completer-ontology/McpComponent)
+    (:to :app-completer-ontology/ComplianceAssessment)
+    (:foreign-key :app-completer-ontology/entityId))
 
-  (action :app-completer/publish-completer-artifact
-    (:target :app-completer/CompleterArtifact)
+  (cross-relation :app-completer-ontology/appCompleterOntologyToRepositoryAnchor
+    (:from :app-completer-ontology/CompleterArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :app-completer-ontology/repositoryAnchorId))
+
+  (cross-relation :app-completer-ontology/appCompleterOntologyToCanonicalParent
+    (:from :app-completer-ontology/CompleterArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :app-completer-ontology/canonicalTargetId))
+
+  (action :app-completer-ontology/publish-completer-artifact
+    (:target :app-completer-ontology/CompleterArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a CompleterArtifact as published, setting the publicationTimestamp and isPublished flag to true."))
+    (:meaning "Publishes a compiled WASM artifact with provenance and publication digests, binding it to VALIDATE_AND_EXECUTE admission."))
 
-  (action :app-completer/rebuild-pipeline-wasm
-    (:target :app-completer/ResolvePipeline)
+  (action :app-completer-ontology/rebuild-pipeline-wasm
+    (:target :app-completer-ontology/ResolvePipeline)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers a recompilation of the WASM binary for a ResolvePipeline, updating buildTimestamp and resetting isOperational to false until compilation succeeds."))
+    (:meaning "Triggers a ClojureScript rebuild of the pipeline WASM binary and updates build metadata."))
 
-  (action :app-completer/run-compliance-assessment
-    (:target :app-completer/ComplianceAssessment)
+  (action :app-completer-ontology/deploy-mcp-component
+    (:target :app-completer-ontology/McpComponent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new ComplianceAssessment for an artifact by evaluating it against the active KotobaRegistry rules."))
+    (:meaning "Deploys the MCP component to Cloudflare Workers via wrangler and initiates health check."))
 
-  (action :app-completer/deploy-mcp-component
-    (:target :app-completer/McpComponent)
+  (action :app-completer-ontology/deactivate-kotoba-registry
+    (:target :app-completer-ontology/KotobaRegistry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploys an McpComponent to its configured endpoint, updating deploymentTimestamp and setting isDeployed to true."))
+    (:meaning "Deactivates the Kotoba S-form registry, preventing further ontology mutations."))
 
-  (action :app-completer/deactivate-kotoba-registry
-    (:target :app-completer/KotobaRegistry)
+  (action :app-completer-ontology/run-compliance-assessment
+    (:target :app-completer-ontology/ComplianceAssessment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets isActive to false on a KotobaRegistry, preventing new compliance assessments from referencing it."))
+    (:meaning "Executes the evaluate-compliance BPMN process against the current pipeline and deployment posture."))
 
 )
